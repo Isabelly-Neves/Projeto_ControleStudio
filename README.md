@@ -38,15 +38,13 @@ Também mapeei como o negócio funciona, e isso moldou o sistema:
 - Python 3
 - Flask
 - SQLite
-- Jinja2 (templates) e HTML/CSS, com layout pensado primeiro para tela de celular
+- HTML/CSS, com layout pensado primeiro para tela de celular
 
 ## Decisões técnicas
 
 - **Dinheiro em centavos, como inteiro.** Evita erros de arredondamento de ponto flutuante. A conversão de texto para centavos usa `Decimal`.
 - **Atendimento com vários itens.** Como o cliente costuma fazer mais de um serviço por visita, o modelo separa o atendimento (um pagamento) dos itens (cada serviço ou joia). Isso permite calcular, mais adiante, a comissão por cliente e o ranking por serviço.
 - **Taxa da maquininha calculada por diferença.** Registro quanto o cliente pagou e quanto caiu na conta. O lucro usa sempre o valor realmente recebido.
-- **Validação no servidor** e **consultas SQL parametrizadas**, para evitar dados inválidos e SQL injection.
-- **Redirect após o POST**, para que atualizar a página não duplique um lançamento.
 
 ## Segurança
 
@@ -57,10 +55,6 @@ Como o sistema guarda dados financeiros reais, o acesso é protegido:
 - **Proteção CSRF** em todos os formulários (token por sessão).
 - **Cookie de sessão** com `HttpOnly`, `SameSite=Lax` e `Secure` em produção (HTTPS).
 - **Cabeçalhos de segurança** e `Cache-Control: no-store`, para o navegador não guardar cópia dos dados.
-- **Segredos fora do repositório:** chave da sessão e banco de dados ficam no `.gitignore`.
-- Ações que alteram dados (salvar, apagar, sair) só aceitam POST.
-
-Possíveis melhorias: Content-Security-Policy, autenticação em dois fatores e backups automáticos.
 
 
 ## Como rodar
@@ -68,8 +62,8 @@ Possíveis melhorias: Content-Security-Policy, autenticação em dois fatores e 
 Requisitos: Python 3 e Git.
 
 ```powershell
-git clone <URL-DO-REPOSITORIO>
-cd <PASTA-DO-REPOSITORIO>
+git clone <https://github.com/Isabelly-Neves/Projeto_ControleStudio.git>
+cd <Projeto_FuroDelicado>
 
 python -m venv venv
 venv\Scripts\activate
@@ -83,22 +77,3 @@ flask --app app run --debug
 Depois, abra `http://127.0.0.1:5000`.
 
 No Linux ou macOS, ative o ambiente com `source venv/bin/activate`. No Windows, se o PowerShell bloquear a ativação, rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-
-O arquivo `studio.db` é criado localmente pelo `init_db.py` e **não é versionado**, porque guarda dados financeiros reais.
-
-## Estrutura do projeto
-
-```
-.
-├── app.py               # rotas e regras da aplicação (Flask)
-├── init_db.py           # cria o banco e as categorias iniciais
-├── criar_usuario.py     # cria o usuário de acesso (senha digitada no terminal)
-├── schema.sql           # definição das tabelas
-├── requirements.txt
-└── templates/           # páginas HTML (base, resumo, saídas)
-```
-
-## Autora
-
-**[Seu nome]**, estudante de Ciência da Computação.
-[LinkedIn](https://www.linkedin.com/) · [GitHub](https://github.com/)
