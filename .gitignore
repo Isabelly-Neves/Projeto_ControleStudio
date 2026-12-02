@@ -5,3 +5,4 @@ __pycache__/
 secret_key.txt
 .coverage
 .pytest_cache/
+desktop.ini

@@ -1,68 +1,82 @@
-# Processo de Negócio (BPMN) — Studio Furo Delicado
+# Processo de Negócio (BPMN) do Studio Furo Delicado
 
-**Autora:** Isabelly Neves  
-**Referência:** SOMMERVILLE, Ian. *Engenharia de software*, 10. ed., Pearson, 2018 — Cap. 2 (Processos de software) e Cap. 4 (Engenharia de requisitos).
-
----
-
-## 1. Visão Geral do Processo
-
-Este documento descreve a modelagem do fluxo operacional e financeiro do studio **Furo Delicado** em duas visões:
-1. **AS-IS (Cenário Atual):** Registro manual em caderno físico, sujeito a perdas, erros de soma e ausência de visibilidade sobre taxas de maquininha e lucro líquido.
-2. **TO-BE (Cenário Proposto com o Sistema):** Registro digital responsivo via navegador (celular ou computador), com cálculo automático de totais, taxas de cartão e consolidação mensal.
-
-> **Nota sobre entrega visual:** Caso utilize o **Bizagi Modeler**, exporte os diagramas abaixo como PNG/SVG (`docs/bpmn_as_is.png` e `docs/bpmn_to_be.png`). Os diagramas em Mermaid abaixo são renderizados nativamente pelo GitHub.
+**Autora:** Isabelly Neves
+**Referência:** SOMMERVILLE, Ian. *Engenharia de software*, 10. ed., Pearson, 2018. Cap. 2 (Processos de software) e Cap. 4 (Engenharia de requisitos).
 
 ---
 
-## 2. Diagrama AS-IS (Processo Atual no Caderno)
+## 1. Visão geral
+
+O processo é descrito em duas visões:
+1. **AS-IS (hoje):** o controle financeiro é feito no caderno.
+2. **TO-BE (com o sistema):** o registro é feito no navegador, pelo celular ou pelo computador.
+
+> **Entrega formal em BPMN:** os fluxogramas abaixo são um **esboço** em Mermaid. A rubrica pede o processo "em BPMN (Bizagi ou similar)", então os dois diagramas devem ser redesenhados em uma ferramenta BPMN e exportados para `docs/bpmn_as_is.png` e `docs/bpmn_to_be.png`. A seção 5 traz o roteiro de montagem.
+
+---
+
+## 2. AS-IS: processo atual no caderno
+
+Hoje a proprietária anota no caderno **o valor que entrou** (o líquido, depois da taxa da maquininha). Por isso a taxa e o valor cobrado de cada serviço não ficam registrados.
 
 ```mermaid
 flowchart TD
-    Start((Início: Atendimento Realizado)) --> A[Anotar serviço e valor no caderno]
-    A --> B{Pagamento em Cartão?}
-    B -- Sim --> C[Anotar valor bruto sem descontar taxa]
-    B -- Não --> D[Anotar valor recebido]
-    C --> E[Guardar comprovante de papel]
-    D --> E
-    E --> F[Ao fim do mês: somar entradas manualmente na calculadora]
-    F --> G[Subtrair saídas anotadas avulsas]
-    G --> H[Calcular lucro aproximado]
-    H --> End((Fim: Visão imprecisa do caixa))
+    Start(("Atendimento realizado")) --> A["Anotar o serviço e o valor que entrou"]
+    A --> B["Guardar o registro no caderno"]
+    B --> C["No fim do mês: somar as entradas na calculadora"]
+    C --> D["Subtrair as saídas anotadas"]
+    D --> E["Estimar o lucro"]
+    E --> End(("Caixa conhecido de forma aproximada"))
 ```
 
+Problemas do cenário atual: soma manual, risco de perda do caderno, taxa da maquininha invisível, valor cobrado por serviço desconhecido (não dá para ver o faturamento por serviço) e lucro só estimado.
+
 ---
 
-## 3. Diagrama TO-BE (Processo com o Sistema Web)
+## 3. TO-BE: processo com o sistema
 
 ```mermaid
 flowchart TD
-    Start((Início: Acesso ao Sistema)) --> Auth[Realizar Login com Usuário e Senha]
-    Auth --> Valid{Credenciais Válidas?}
-    Valid -- Não --> Block{5 tentativas erradas?}
-    Block -- Sim --> Lock[Bloquear conta temporariamente - RF-03]
-    Block -- Não --> Auth
-    Valid -- Sim --> Menu{Qual operação registrar?}
+    Start(("Acessar o sistema")) --> Auth["Informar usuário e senha"]
+    Auth --> Valid{"Credenciais válidas e conta não bloqueada?"}
+    Valid -- Não --> Auth
+    Valid -- Sim --> Menu{"O que registrar ou consultar?"}
 
-    Menu -- Atendimento --> At1[Selecionar cliente/serviços e valores - RF-05]
-    At1 --> At2[Informar forma de pagamento e valor líquido recebido]
-    At2 --> At3[Sistema calcula taxa da maquininha automaticamente - RF-06]
-    At3 --> At4[Validar campos e Token CSRF - RF-04 / RF-07]
-    At4 --> SaveAt[(Salvar Atendimento e Itens no SQLite)]
+    Menu -- Atendimento --> At1["Escolher serviços e valores dos itens"]
+    At1 --> At2["Informar forma de pagamento e quanto caiu na conta"]
+    At2 --> At3{"Dados válidos? Recebido não passa do total"}
+    At3 -- Não --> At1
+    At3 -- Sim --> SaveAt[("Gravar atendimento e itens")]
 
-    Menu -- Saída / Despesa --> Sa1[Informar descrição, categoria e valor - RF-09]
-    Sa1 --> Sa2[Validar campos e Token CSRF]
-    Sa2 --> SaveSa[(Salvar Saída no SQLite)]
+    Menu -- Saída --> Sa1["Informar categoria, valor e descrição"]
+    Sa1 --> Sa2{"Dados válidos?"}
+    Sa2 -- Não --> Sa1
+    Sa2 -- Sim --> SaveSa[("Gravar saída")]
 
-    SaveAt --> Dash[Consultar Resumo Mensal e Faturamento por Categoria - RF-10 / RF-11]
+    Menu -- Consultar --> Dash["Ver resumo do mês e faturamento por serviço"]
+    SaveAt --> Dash
     SaveSa --> Dash
-    Dash --> End((Fim: Caixa e Lucro Atualizados))
+    Dash --> End(("Caixa e lucro do mês atualizados"))
 ```
+
+Correções e edições (RF-08 e RF-09) acontecem a partir das listas de atendimentos e de saídas, e seguem as mesmas validações.
 
 ---
 
-## 4. Regras de Negócio Mapeadas
+## 4. Regras de negócio
 
-* **RN-01 (Taxa da Maquininha):** Toda venda no cartão registra o valor total cobrado e o valor líquido depositado na conta; a diferença é contabilizada automaticamente como custo financeiro (taxa).
-* **RN-02 (Integridade de Lançamentos):** Nenhum atendimento é gravado sem pelo menos um item válido e forma de pagamento definida.
-* **RN-03 (Segregação de Período):** O resumo financeiro filtra entradas e saídas estritamente pelo mês/ano selecionado, evitando distorções de saldo.
+* **RN-01 (taxa da maquininha):** o sistema guarda o total dos itens e o valor que caiu na conta. A taxa é a diferença entre os dois. Se o campo ficar vazio, considera-se que não houve taxa. O valor recebido não pode ser maior que o total.
+* **RN-02 (integridade):** nenhum atendimento é gravado sem ao menos um item válido e sem uma forma de pagamento válida.
+* **RN-03 (entradas e faturamento):** o **resumo** do mês soma o que **caiu na conta** (valor líquido, depois da taxa) e subtrai as saídas. O **faturamento por serviço** soma o valor **cobrado** dos clientes (bruto, antes da taxa).
+* **RN-04 (períodos):** o resumo mostra o mês corrente. O faturamento permite navegar para os meses anteriores.
+* **RN-05 (comissão e fixo semanal da funcionária):** hoje são lançados à mão como saída. O cálculo automático está fora do escopo desta entrega.
+
+---
+
+## 5. Roteiro para montar o BPMN no Bizagi (ou similar)
+
+1. Crie um **pool** "Studio Furo Delicado" com duas **raias**: "Proprietária" e "Sistema" (no AS-IS, só a raia "Proprietária").
+2. **AS-IS:** evento de início "Atendimento realizado", as tarefas do fluxo da seção 2 (sem gateways, porque o fluxo é sequencial) e evento de fim "Caixa conhecido de forma aproximada".
+3. **TO-BE:** tarefas da Proprietária (informar login, escolher itens, informar pagamento e quanto caiu na conta, consultar resumo) e do Sistema (validar credenciais, validar dados, gravar, calcular resumo e faturamento), com os gateways "Credenciais válidas?" e "Dados válidos?".
+4. Exporte cada diagrama em PNG e salve em `docs/bpmn_as_is.png` e `docs/bpmn_to_be.png`.
+5. Cite no README ou neste arquivo a ferramenta usada. Se usar outra (por exemplo bpmn.io), justifique que gera o mesmo artefato.
