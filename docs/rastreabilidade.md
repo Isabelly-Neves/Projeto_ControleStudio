@@ -22,4 +22,4 @@ Preencha a coluna "Resultado" depois de rodar o pipeline, com o link da execuç�
 ## Requisito sem teste ainda
 
 - Cálculo automático da comissão da funcionária: **fora do escopo** desta entrega (hoje a comissão e o fixo são lançados à mão como saída). O campo `agendado_por` já existe em `atendimentos` e facilita a atualização futura.
-- Acesso responsivo (celular e computador): teste manual a documentar (prints nas duas telas).
+- Acesso responsivo (celular e computador): verificado **manualmente**, com os prints de `docs/prints/` (emulação de iPhone 16 de 393 px e janela de computador). Ver `docs/prototipo_interface.md`, seção 3 (RNF-01).

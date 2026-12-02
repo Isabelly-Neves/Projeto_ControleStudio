@@ -1,41 +1,43 @@
 # Mapa de Requisitos e Backlog Priorizado (MoSCoW)
 
-**Autora:** Isabelly Neves  
-**Referência:** SOMMERVILLE, Ian. *Engenharia de software*, 10. ed., Pearson, 2018 — Cap. 4 (Engenharia de requisitos: elicitação, especificação e priorização).
+**Autora:** Isabelly Neves
+**Referência:** SOMMERVILLE, Ian. *Engenharia de software*, 10. ed., Pearson, 2018. Cap. 4 (Engenharia de requisitos: elicitação, especificação e priorização).
 
 ---
 
-## 1. Modelo de Desenvolvimento Adotado
+## 1. Modelo de desenvolvimento adotado
 
-O projeto adota uma **abordagem híbrida (iterativa e incremental com marcos fixos)**, combinando:
-* **Planejamento estruturado** (TAP, EAP, cronograma e matriz de riscos) para atender às datas acadêmicas da disciplina.
-* **Entregas incrementais priorizadas por valor** (MoSCoW e quadro Kanban com limite WIP ≤ 2), permitindo validar rapidamente o núcleo financeiro com a dona do studio.
+O projeto adota uma **abordagem híbrida**:
+* **Planejamento por marcos:** TAP, EAP, cronograma e riscos, para cumprir as datas da disciplina.
+* **Entrega incremental:** o backlog é priorizado por valor (MoSCoW) e acompanhado em um quadro Kanban com limite de trabalho em andamento (WIP ≤ 2), validando o núcleo financeiro com a dona do studio.
 
 ---
 
-## 2. Backlog Priorizado (Técnica MoSCoW)
+## 2. Backlog priorizado
 
-* **M (Must Have):** Obrigatório para o funcionamento mínimo viável (MVP) e entrega da Release v1.0.
-* **S (Should Have):** Importante, agrega alto valor de usabilidade e qualidade, mas não impede a operação básica.
-* **C (Could Have):** Desejável se houver folga no cronograma.
-* **W (Won't Have):** Explicitamente fora do escopo desta release (documentado para evolução futura).
+* **M (Must):** obrigatório para o MVP e para a release v1.0.
+* **S (Should):** importante, mas não impede a operação básica.
+* **C (Could):** desejável se houver folga.
+* **W (Won't):** fora desta entrega, registrado para evolução futura.
 
-| ID | História / Requisito | Prioridade | Critério de Aceitação | Status / Evidência |
+| ID | História / requisito | Prioridade | Critério de aceitação | Status e evidência |
 |---|---|---|---|---|
-| **RF-01** | Como proprietária, quero fazer login com senha para proteger os dados financeiros do studio. | **M** | Rotas protegidas redirecionam para `/login`; senha validada via hash seguro. | Concluído (`test_login.py`) |
-| **RF-02** | Como sistema, devo recusar senhas incorretas ou usuários inexistentes sem abrir sessão. | **M** | Mensagem genérica de erro exibida e sessão não criada. | Concluído (`test_login.py`) |
-| **RF-03** | Como sistema, devo bloquear o acesso após 5 tentativas falhas consecutivas de login. | **M** | Na 6ª tentativa, acesso bloqueado mesmo com senha correta. | Concluído (`test_login.py`) |
-| **RF-04** | Como sistema, devo exigir token CSRF em todos os formulários POST e enviar cabeçalhos de segurança. | **M** | Requisição POST sem token retorna erro 400/403; respostas incluem `X-Frame-Options` e `X-Content-Type-Options`. | Concluído (`test_seguranca.py`) |
-| **RF-05** | Como proprietária, quero registrar um atendimento com múltiplos serviços/joias somando o total automaticamente. | **M** | Valor total do atendimento equivale à soma exata dos itens vinculados. | Concluído (`test_atendimentos.py`) |
-| **RF-06** | Como proprietária, quero informar o valor líquido recebido na maquininha para o sistema calcular a taxa. | **M** | `taxa = total - recebido`; se `recebido` vazio, `taxa = 0`; recusa se `recebido > total`. | Concluído (`test_atendimentos.py`) |
-| **RF-07** | Como sistema, devo validar entradas inválidas (sem itens, valor negativo/zero, pagamento inválido) sem gravar dados. | **M** | Formulário rejeita dados inválidos com feedback claro e mantém integridade do banco. | Concluído (`test_atendimentos.py`) |
-| **RF-08** | Como proprietária, quero editar ou excluir atendimentos lançados com atualização automática dos itens. | **M** | Edição substitui itens antigos; exclusão remove atendimento e itens em cascata. | Concluído (`test_atendimentos.py`) |
-| **RF-09** | Como proprietária, quero lançar, validar e excluir saídas (despesas do studio). | **M** | Saídas gravadas com data, categoria e valor válido em centavos. | Concluído (`test_saidas.py`) |
-| **RF-10** | Como proprietária, quero visualizar o resumo mensal com total de entradas, saídas e lucro líquido. | **M** | Cálculos isolados por mês/ano; meses vazios exibem `R$ 0,00` sem erro. | Concluído (`test_relatorios.py`) |
-| **RF-11** | Como proprietária, quero ver o faturamento agrupado por serviço e por categoria para saber o que dá mais retorno. | **M** | Agrupamento preciso somando itens por nome de serviço e categoria. | Concluído (`test_relatorios.py`) |
-| **RF-12** | Como proprietária, quero digitar e visualizar valores no padrão brasileiro (`R$ 1.250,00` e `dd/mm/aaaa`). | **M** | Conversão interna para centavos inteiros evitando erros de ponto flutuante. | Concluído (`test_calculos.py`) |
-| **RNF-01** | Como proprietária, quero acessar o sistema pelo celular e pelo computador sem quebra de layout. | **S** | Telas principais navegáveis em viewport mobile (375px) e desktop (1366px) sem scroll horizontal. | Em revisão (prints) |
-| **RNF-02** | Como mantenedor, quero suíte de testes automatizados rodando em pipeline CI a cada push. | **S** | 39 testes `pytest` passando no GitHub Actions com cobertura >= 90% em `app.py`. | Concluído (Actions #3) |
-| **RF-13** | Como proprietária, quero exportar o relatório mensal em PDF/CSV para enviar ao contador. | **C** | Geração de arquivo estruturado com resumo do período. | Backlog futuro |
-| **RF-14** | Como proprietária, quero cálculo automático de comissão e fixo semanal da funcionária. | **W** | Regra automatizada a partir do campo `agendado_por` (atualmente lançado como saída manual). | Fora do escopo (v2.0) |
-| **RF-15** | Versão multiempresa comercializável para outros estúdios (*Projeto Lumina*). | **W** | Isolamento de tenants e cadastro de múltiplas empresas. | Fora do escopo (futuro) |
+| RF-01 | Como proprietária, quero entrar com usuário e senha para proteger os dados financeiros. | M | Rotas protegidas redirecionam para `/login`; a senha é verificada por hash. | Concluído (`test_login.py`) |
+| RF-02 | Como sistema, devo recusar senha incorreta ou usuário inexistente sem abrir sessão. | M | Mensagem genérica de erro e nenhuma sessão criada. | Concluído (`test_login.py`) |
+| RF-03 | Como sistema, devo bloquear a conta após 5 tentativas erradas seguidas. | M | Após 5 erros, a conta fica bloqueada por 15 minutos, mesmo com a senha correta. | Concluído (`test_login.py`) |
+| RF-04 | Como sistema, devo exigir token CSRF em todo POST e enviar cabeçalhos de segurança. | M | POST sem token retorna 400; respostas incluem `X-Frame-Options`, `X-Content-Type-Options` e `Cache-Control: no-store`. | Concluído (`test_login.py`) |
+| RF-05 | Como proprietária, quero lançar um atendimento com vários serviços e joias e ver o total somado. | M | O total é a soma exata dos itens. | Concluído (`test_atendimentos.py`) |
+| RF-06 | Como proprietária, quero informar quanto caiu na conta para o sistema considerar a taxa da maquininha. | M | Taxa = total menos recebido; campo vazio significa sem taxa; recebido maior que o total é recusado. | Concluído (`test_atendimentos.py`) |
+| RF-07 | Como sistema, devo recusar entradas inválidas (sem itens, valor zero ou negativo, forma de pagamento inválida) sem gravar nada. | M | Mensagem de erro clara e nenhum registro criado. | Concluído (`test_atendimentos.py`) |
+| RF-08 | Como proprietária, quero editar e apagar atendimentos. | M | A edição troca os itens antigos pelos novos; apagar remove o atendimento e seus itens. | Concluído (`test_atendimentos.py`) |
+| RF-09 | Como proprietária, quero lançar, editar e apagar saídas. | M | Saída gravada com data, categoria e valor válido em centavos. | Concluído (`test_saidas.py`) |
+| RF-10 | Como proprietária, quero ver o resumo do mês com o que entrou, o que saiu e o lucro. | M | Considera só o mês corrente; sem lançamentos mostra R$ 0,00. | Concluído (`test_resumo_faturamento.py`) |
+| RF-11 | Como proprietária, quero ver o faturamento por serviço e por categoria, mês a mês. | M | Soma por serviço e categoria, com percentual e navegação entre meses. | Concluído (`test_resumo_faturamento.py`) |
+| RF-12 | Como proprietária, quero digitar e ver valores no padrão brasileiro (R$ 1.250,00 e dd/mm/aaaa). | M | Conversão interna para centavos inteiros. | Concluído (`test_calculos.py`) |
+| RNF-01 | Como proprietária, quero usar o sistema no celular e no computador sem quebra de layout. | S | Telas principais usáveis em 393 px (emulação de iPhone 16) e em desktop, sem rolagem horizontal. | Concluído (prints em `docs/prints/`) |
+| RNF-02 | Como mantenedora, quero testes automáticos rodando a cada push. | S | 39 testes passando no GitHub Actions, com cobertura de 92% do `app.py`. | Concluído (Actions #3) |
+| RNF-03 | Como proprietária, quero o sistema publicado, acessível pela internet. | S | Endereço acessível por HTTPS, com `PRODUCAO=1`. | Pendente |
+| RNF-04 | Como proprietária, quero cópia de segurança do banco, para não perder os dados. | S | Backup periódico do `studio.db` e restauração testada. | Pendente |
+| RF-13 | Como proprietária, quero exportar o relatório do mês em PDF ou CSV. | C | Arquivo com o resumo do período. | Backlog futuro |
+| RF-14 | Como proprietária, quero o cálculo automático da comissão e do fixo semanal da funcionária. | W | Regra automatizada a partir do campo `agendado_por`. Hoje é lançada à mão como saída. | Fora do escopo (atualização futura) |
+| RF-15 | Versão multiempresa para outros estúdios (projeto Lumina). | W | Cadastro e isolamento de várias empresas. | Fora do escopo (evolução futura) |
