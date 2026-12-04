@@ -11,11 +11,16 @@ O processo é descrito em duas visões:
 1. **AS-IS (hoje):** o controle financeiro é feito no caderno.
 2. **TO-BE (com o sistema):** o registro é feito no navegador, pelo celular ou pelo computador.
 
-> **Entrega formal em BPMN:** os fluxogramas abaixo são um **esboço** em Mermaid. A rubrica pede o processo "em BPMN (Bizagi ou similar)", então os dois diagramas devem ser redesenhados em uma ferramenta BPMN e exportados para `docs/bpmn_as_is.png` e `docs/bpmn_to_be.png`. A seção 5 traz o roteiro de montagem.
+> **Entrega formal em BPMN:** os diagramas oficiais foram modelados no **Bizagi Modeler** e exportados para `docs/bpmn_as_is.png` e `docs/bpmn_to_be.png`. Os fluxogramas em Mermaid das seções 2 e 3 ficam como apoio de leitura no GitHub.
 
 ---
 
 ## 2. AS-IS: processo atual no caderno
+
+![Diagrama BPMN AS-IS](bpmn_as_is.png)
+
+*Figura 1: BPMN do processo atual (Bizagi Modeler). Projeto do Bizagi em `docs/bpmn/`.*
+
 
 Hoje a proprietária anota no caderno **o valor que entrou** (o líquido, depois da taxa da maquininha). Por isso a taxa e o valor cobrado de cada serviço não ficam registrados.
 
@@ -34,6 +39,11 @@ Problemas do cenário atual: soma manual, risco de perda do caderno, taxa da maq
 ---
 
 ## 3. TO-BE: processo com o sistema
+
+![Diagrama BPMN TO-BE](bpmn_to_be.png)
+
+*Figura 2: BPMN do processo com o sistema (Bizagi Modeler), com as raias Proprietária e Sistema.*
+
 
 ```mermaid
 flowchart TD

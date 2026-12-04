@@ -1,79 +1,106 @@
-# Furo Delicado: controle financeiro para um studio de perfuração
+# Controle financeiro do Furo Delicado
 
-Aplicação web para controlar entradas, saídas e lucro de um studio de perfuração corporal, feita para ser usada pelo celular. O projeto nasceu de uma necessidade real: a dona do studio controlava as finanças em um caderno, com pouca precisão e difícil acesso.
+![Testes](https://github.com/Isabelly-Neves/Projeto_ControleStudio/actions/workflows/tests.yml/badge.svg)
 
-> **Status:** em desenvolvimento.
+Sistema web para controlar as entradas, as saídas e o faturamento do studio de perfuração **Furo Delicado**. Substitui o caderno de anotações e passa a mostrar o que antes ficava invisível: o valor cobrado de cada serviço, a taxa da maquininha e o lucro do mês.
 
-## O problema
+Projeto Integrador de Engenharia de Software (CEUB, Ciência da Computação, 2026/2), opção B (projeto pessoal). Autora: **Isabelly Neves**. Professor: Uender Amaral.
 
-Levantei os requisitos em conversa com a cliente. As principais dores eram:
+## O que o sistema faz
 
-- anotações no caderno, feitas só quando dava, com imprecisão;
-- dificuldade de consultar quanto entrou, quanto saiu e qual o lucro;
-- falta de visibilidade sobre quais serviços dão mais retorno.
+* Login com senha, com bloqueio por tentativas e proteção contra CSRF.
+* Lançamento de **atendimentos** com vários itens (serviços e joias), forma de pagamento e quanto caiu na conta. A taxa da maquininha é a diferença entre o total e o valor recebido.
+* Lançamento de **saídas** (despesas), com edição e exclusão.
+* **Resumo do mês:** quanto entrou (líquido), quanto saiu e o lucro.
+* **Faturamento** por serviço e por categoria, mês a mês (valor cobrado, antes da taxa).
+* Interface responsiva para celular e computador.
 
-Também mapeei como o negócio funciona, e isso moldou o sistema:
-
-- **Entradas:** perfurações (vários tipos), lobuloplastia, venda de joias e eventos pontuais em parceria com uma loja de joias.
-- **Formas de pagamento:** Pix, dinheiro e cartão. Na maquininha, a taxa varia e é descontada do valor recebido.
-- **Saídas:** material descartável, compra de joias, alimentação da recepção, funcionária (valor fixo mais comissão), gestão de anúncios, anúncios patrocinados, água e luz.
-- **Uso:** a atualização é feita ao fim do dia, de preferência pelo celular, por uma única pessoa.
-
-## Funcionalidades
-
-- [x] Resumo do mês: quanto entrou, quanto saiu e lucro
-- [x] Lançamento e listagem de saídas por categoria
-- [x] Lançamento de atendimentos com vários itens (várias perfurações, joia, etc.)
-- [x] Editar e apagar lançamentos
-- [x] Faturamento por categoria e por tipo de serviço
-- [x] Login com senha
-- [ ] Hospedagem online, para acesso pelo celular
-- [ ] Cadastro de serviços e categorias pelo próprio site
-- [ ] Despesas fixas recorrentes
-- [ ] Cálculo automático de comissão
-- [ ] Relatório por evento
+Fora desta versão: hospedagem na internet, cálculo automático da comissão da funcionária e versão multiempresa (ver "Próximos passos").
 
 ## Tecnologias
 
-- Python 3
-- Flask
-- SQLite
-- HTML/CSS, com layout pensado primeiro para tela de celular
+Python, Flask, SQLite, HTML com Jinja2 e CSS. Testes com pytest e GitHub Actions.
 
-## Decisões técnicas
+## Como executar (Windows, PowerShell)
 
-- **Dinheiro em centavos, como inteiro.** Evita erros de arredondamento de ponto flutuante. A conversão de texto para centavos usa `Decimal`.
-- **Atendimento com vários itens.** Como o cliente costuma fazer mais de um serviço por visita, o modelo separa o atendimento (um pagamento) dos itens (cada serviço ou joia). Isso permite calcular, mais adiante, a comissão por cliente e o ranking por serviço.
-- **Taxa da maquininha calculada por diferença.** Registro quanto o cliente pagou e quanto caiu na conta. O lucro usa sempre o valor realmente recebido.
-
-## Segurança
-
-Como o sistema guarda dados financeiros reais, o acesso é protegido:
-
-- **Login obrigatório** em todas as páginas; a senha é guardada apenas como hash (scrypt, via Werkzeug).
-- **Proteção contra tentativas em massa:** a conta é bloqueada após 5 senhas erradas por 15 minutos.
-- **Proteção CSRF** em todos os formulários (token por sessão).
-- **Cookie de sessão** com `HttpOnly`, `SameSite=Lax` e `Secure` em produção (HTTPS).
-- **Cabeçalhos de segurança** e `Cache-Control: no-store`, para o navegador não guardar cópia dos dados.
-
-
-## Como rodar
-
-Requisitos: Python 3 e Git.
+Requisito: Python 3.12 ou superior.
 
 ```powershell
-git clone <https://github.com/Isabelly-Neves/Projeto_ControleStudio.git>
-cd <Projeto_FuroDelicado>
-
+git clone https://github.com/Isabelly-Neves/Projeto_ControleStudio.git
+cd Projeto_ControleStudio
 python -m venv venv
-venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
 python init_db.py
 python criar_usuario.py
-flask --app app run --debug
+flask --app app run
 ```
 
-Depois, abra `http://127.0.0.1:5000`.
+Abra `http://127.0.0.1:5000` no navegador e entre com o usuário criado no passo `criar_usuario.py`.
 
-No Linux ou macOS, ative o ambiente com `source venv/bin/activate`. No Windows, se o PowerShell bloquear a ativação, rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+* `init_db.py` cria o banco `studio.db` a partir do `schema.sql`.
+* `criar_usuario.py` cria o usuário de acesso. A senha é guardada com hash e **nunca** vai para o repositório.
+
+### Variáveis de ambiente
+
+| Variável | Para que serve |
+|---|---|
+| `SECRET_KEY` | Chave que assina o cookie de sessão. Se não existir, o sistema cria o arquivo `secret_key.txt` (ignorado pelo Git). |
+| `PRODUCAO` | Use `PRODUCAO=1` apenas quando o sistema estiver atrás de **HTTPS**. Ela ativa o cookie seguro e o cabeçalho HSTS; sem HTTPS o login não funciona. |
+
+### Usar pelo celular na rede local (opcional)
+
+Com o computador e o celular na mesma rede Wi-Fi de confiança:
+
+```powershell
+flask --app app run --host 0.0.0.0
+```
+
+No celular, abra `http://ENDERECO-DO-COMPUTADOR:5000`. Isso é apenas para testes: não há HTTPS nesse modo.
+
+## Testes
+
+```powershell
+pip install -r requirements-dev.txt
+pytest -v
+pytest --cov=app --cov-report=term-missing
+```
+
+São 39 testes automatizados, com cobertura de 92% do `app.py`. Eles rodam sozinhos a cada push pelo GitHub Actions (`.github/workflows/tests.yml`) e usam um banco temporário, sem tocar no `studio.db` real. A matriz de rastreabilidade está em `docs/rastreabilidade.md`.
+
+## Estrutura do repositório
+
+```
+app.py                   rotas, segurança e regras financeiras
+schema.sql               tabelas do banco
+init_db.py               cria o banco
+criar_usuario.py         cria o usuário de acesso
+templates/               telas (Jinja2)
+tests/                   testes automatizados (pytest)
+docs/                    documentação do projeto
+.github/workflows/       pipeline de testes
+```
+
+## Documentação (`docs/`)
+
+| Documento | Conteúdo |
+|---|---|
+| `processo_bpmn.md` | Processo atual (caderno) e processo com o sistema, em BPMN |
+| `requisitos_backlog.md` | Requisitos e backlog priorizado (MoSCoW) |
+| `arquitetura_uml.md` | Arquitetura, modelo de dados e diagramas UML |
+| `prototipo_interface.md` | Telas, wireframes e prints do sistema |
+| `rastreabilidade.md` | Requisito, código e teste (Ficha 3) |
+| `adr/` | Decisões de arquitetura (ADR-001 a ADR-005) |
+| `roteiro_retomada.md` | Como outra pessoa assume e mantém o sistema |
+| `gestao/` | Plano de gerenciamento (Kit A01 a A12) e acompanhamento do Kanban |
+
+## Gestão do projeto
+
+O trabalho é acompanhado em um quadro Kanban no GitHub Projects ("Controle Studio · Kanban"), com cartões ligados às issues deste repositório. A abordagem é híbrida: marcos fixos da disciplina com entrega incremental. Detalhes em `docs/gestao/kanban.md`.
+
+## Próximos passos
+
+* Hospedar o sistema na internet, com HTTPS (ADR-005).
+* Calcular automaticamente a comissão e o fixo semanal da funcionária, usando o campo `agendado_por`.
+* Navegar entre meses no resumo e exportar o relatório do mês.
+* Versão multiempresa (projeto Lumina).
