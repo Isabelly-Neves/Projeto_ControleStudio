@@ -36,8 +36,8 @@ O projeto adota uma **abordagem híbrida**:
 | RF-12 | Como proprietária, quero digitar e ver valores no padrão brasileiro (R$ 1.250,00 e dd/mm/aaaa). | M | Conversão interna para centavos inteiros. | Concluído (`test_calculos.py`) |
 | RNF-01 | Como proprietária, quero usar o sistema no celular e no computador sem quebra de layout. | S | Telas principais usáveis em 393 px (emulação de iPhone 16) e em desktop, sem rolagem horizontal. | Concluído (prints em `docs/prints/`) |
 | RNF-02 | Como mantenedora, quero testes automáticos rodando a cada push. | S | 39 testes passando no GitHub Actions, com cobertura de 92% do `app.py`. | Concluído (Actions #3) |
-| RNF-03 | Como proprietária, quero o sistema publicado, acessível pela internet. | S | Endereço acessível por HTTPS, com `PRODUCAO=1`. | Pendente |
-| RNF-04 | Como proprietária, quero cópia de segurança do banco, para não perder os dados. | S | Backup periódico do `studio.db` e restauração testada. | Pendente |
+| RNF-03 | Como proprietária, quero o sistema publicado na internet, acessível de qualquer lugar. | W | Endereço acessível por HTTPS, com `PRODUCAO=1`. | Fora do escopo (atualização futura, ver ADR-005) |
+| RNF-04 | Como proprietária, quero cópia de segurança do banco, para não perder os dados. | S | Procedimento de backup (cópia do `studio.db`) e de restauração descrito no roteiro de retomada e testado. | Pendente |
 | RF-13 | Como proprietária, quero exportar o relatório do mês em PDF ou CSV. | C | Arquivo com o resumo do período. | Backlog futuro |
 | RF-14 | Como proprietária, quero o cálculo automático da comissão e do fixo semanal da funcionária. | W | Regra automatizada a partir do campo `agendado_por`. Hoje é lançada à mão como saída. | Fora do escopo (atualização futura) |
 | RF-15 | Versão multiempresa para outros estúdios (projeto Lumina). | W | Cadastro e isolamento de várias empresas. | Fora do escopo (evolução futura) |
