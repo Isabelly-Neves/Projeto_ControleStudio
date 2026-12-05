@@ -190,7 +190,9 @@ def centavos_para_reais(centavos):
 
 @app.route("/")
 def resumo():
-    mes = date.today().strftime("%Y-%m")
+    hoje = date.today()
+    mes = hoje.strftime("%Y-%m")
+    titulo_mes = f"{MESES[hoje.month - 1].capitalize()} de {hoje.year}"
     db = get_db()
 
     entrou = db.execute(
@@ -205,7 +207,7 @@ def resumo():
         (mes,),
     ).fetchone()[0]
 
-    return render_template("resumo.html", mes=mes, entrou=entrou, saiu=saiu, lucro=entrou - saiu)
+    return render_template("resumo.html", mes=mes, titulo_mes=titulo_mes, entrou=entrou, saiu=saiu, lucro=entrou - saiu)
 
 
 # ---------- saídas ----------
