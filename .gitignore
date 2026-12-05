@@ -6,3 +6,5 @@ secret_key.txt
 .coverage
 .pytest_cache/
 desktop.ini
+backups/
+*.db

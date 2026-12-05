@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | 02/12/2026 | 57 | 15 | 42 | Quadro criado; BPMN em andamento (conferir no quadro) |
 | 03/12/2026 | 54 | 25 | 29 | Hospedagem (#5) saiu do escopo (3 pontos) |
-| 04/12/2026 | 54 | 35 | 19 | |
+| 04/12/2026 | 54 | 43 | 11 | Bug do título (#13) e testes das listas (#16) concluídos; Fichas (#12) em revisão |
 | 05/12/2026 | | | | |
 | 06/12/2026 | | | | |
 
