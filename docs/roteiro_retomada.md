@@ -28,9 +28,9 @@ Este roteiro permite que outra pessoa assuma o sistema **sem apoio oral**. Ele r
 
 ## 4. Backup e restauração do banco
 
-* **Backup:** com o sistema parado ou sem uso, copie o arquivo `studio.db` para um local seguro, com a data no nome (por exemplo `studio_2026-12-07.db`). Faça isso pelo menos uma vez por semana.
-* **Restauração:** feche o sistema, guarde o `studio.db` atual com outro nome, copie o backup para `studio.db` e abra o sistema. Confira o resumo do mês.
-* **Teste feito:** registrar aqui a data em que a restauração foi testada: ____/____/2026.
+* **Backup:** python backup_banco.py. 
+* **Restauração:** feche o sistema, guarde o studio.db atual com outro nome e copie o arquivo de backups/ para studio.db.
+* **Teste feito em:** 05/12/2026 (coberto automaticamente por `tests/test_backup.py`).
 
 ## 5. Como fazer mudanças com segurança
 
